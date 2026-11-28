@@ -1,6 +1,7 @@
 import { accessSync, constants, createReadStream } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import mdx from '@astrojs/mdx';
 import preact from '@astrojs/preact';
@@ -104,6 +105,20 @@ const sendFile = (file, res) => {
   createReadStream(file).on('error', () => { res.statusCode = 404; res.end(); }).pipe(res);
 };
 
+/**
+ * Astro's image service chunk is written under <project>/dist/.prerender and re-exports `astro/assets/services/sharp`
+ * by bare name, which pnpm's strict layout hides from there (`astro` is not a project dependency). Resolve it from
+ * Beacon's own install instead; the service then finds `sharp` from its real location.
+ */
+const astroFromBeacon = {
+  name: 'beacon-astro-services',
+  enforce: 'pre',
+  applyToEnvironment: (env) => env.name === 'astroImageService',
+  resolveId(id) {
+    return id.startsWith('astro/') ? { id: createRequire(import.meta.url).resolve(id), external: true } : undefined;
+  },
+};
+
 /** Astro inline config shared by `build` and `dev`. */
 export function astroConfig(root, site, { watch = false } = {}) {
   // shortcut: Astro writes .astro/ into its root (the package folder) and cannot move it; supporting read-only
@@ -125,6 +140,9 @@ export function astroConfig(root, site, { watch = false } = {}) {
     logLevel: 'warn',
     // Without include/exclude the Preact transform skips files under node_modules, i.e. every installed copy of Beacon.
     integrations: [mdx(), preact({ include: [join(pkgRoot, 'src/site/**/*.jsx')], exclude: [] })],
-    vite: { plugins: [beaconModule(root, site, { watch })], logLevel: 'warn' },
+    // Bundle every dependency into the prerender chunks (not the image service, whose sharp is native): Astro writes them under <project>/dist, where pnpm's strict
+    // layout hides Astro's own dependencies (clsx, ...) from Node's resolution.
+    // Dev has no such chunks, and bundling CommonJS there breaks (`require is not defined`).
+    vite: { plugins: [beaconModule(root, site, { watch }), astroFromBeacon], logLevel: 'warn', ...(watch ? {} : { environments: { prerender: { resolve: { noExternal: true } } } }) },
   };
 }
