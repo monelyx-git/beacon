@@ -125,6 +125,9 @@ export function astroConfig(root, site, { watch = false } = {}) {
     logLevel: 'warn',
     // Without include/exclude the Preact transform skips files under node_modules, i.e. every installed copy of Beacon.
     integrations: [mdx(), preact({ include: [join(pkgRoot, 'src/site/**/*.jsx')], exclude: [] })],
-    vite: { plugins: [beaconModule(root, site, { watch })], logLevel: 'warn' },
+    // Bundle every dependency into the prerender chunks (not the image service, whose sharp is native): Astro writes them under <project>/dist, where pnpm's strict
+    // layout hides Astro's own dependencies (clsx, ...) from Node's resolution.
+    // Dev has no such chunks, and bundling CommonJS there breaks (`require is not defined`).
+    vite: { plugins: [beaconModule(root, site, { watch })], logLevel: 'warn', ...(watch ? {} : { environments: { prerender: { resolve: { noExternal: true } } } }) },
   };
 }
