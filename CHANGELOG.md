@@ -2,7 +2,7 @@
 
 ## 0.1.1 - Unreleased
 
-- Fix `beacon build` failing with `Cannot find package 'clsx'` when installed with pnpm's default strict layout: the site's dependencies are now bundled into the prerender chunks instead of resolved from the project's `dist/`.
+- Fix `beacon build` failing with `Cannot find package 'clsx'` when installed with pnpm's default strict layout: the site's dependencies are now bundled into the prerender chunks instead of resolved from the project's `dist/`. Markdown images are optimized under pnpm too: the image service is resolved from Beacon's own install.
 
 ## 0.1.0 - 2026-11-07
 
