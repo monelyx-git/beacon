@@ -22,6 +22,14 @@ test('pages ship a menu button wired to the navigation drawer', async () => {
   assert.match(html, /<div class="sidebar-nav" id="sidebar-nav">\s*<button[^>]*class="menu-close"[^>]*aria-label="Close menu"[\s\S]*<nav[^>]*aria-label="Documentation"/);
 });
 
+test('small screens get the TOC right after the title', async () => {
+  const intro = await read('guide/intro/index.html');
+  assert.match(intro, /<h1>Introduction<\/h1>\s*<details class="toc-inline" data-pagefind-ignore><summary>On this page<\/summary><ul><li class="d2"><a href="#why">Why<\/a>/);
+  const own = await read('own-h1/index.html');
+  assert.match(own, /My own heading<\/h1><details class="toc-inline"[^>]*>[\s\S]*?href="#details"/);
+  assert.doesNotMatch(await read('404.html'), /toc-inline/);
+});
+
 const sidebar = (html) => html.match(/<nav[^>]*aria-label="Documentation"[\s\S]*?<\/nav>/)[0];
 
 test('collapsible groups open on the branch holding the current page', async () => {

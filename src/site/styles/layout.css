@@ -94,8 +94,18 @@ html.sidebar-hidden .sidebar-toggle { left: .75rem; transform: scaleX(-1); }
 .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 1.75rem; }
 .copy-page { margin-left: auto; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: .375rem; background: transparent; color: var(--muted-foreground); font: inherit; font-size: .8125rem; cursor: pointer; }
 .copy-page:hover { color: var(--foreground); }
+/* "On this page" above the content, for screens without the right-hand column. */
+.toc-inline { display: none; margin: 0 0 1.5rem; border: 1px solid var(--border); border-radius: .5rem; font-size: .9375rem; }
+.toc-inline summary { padding: .6rem 1rem; font-weight: 600; cursor: pointer; }
+.toc-inline ul { list-style: none; margin: 0; padding: 0 1rem .5rem; }
+.toc-inline li.d3 { padding-left: .75rem; }
+.toc-inline a { display: block; padding: .6rem 0; color: var(--muted-foreground); text-decoration: none; }
+.toc-inline a:hover { color: var(--bx-accent); }
 @media (max-width: 1024px) {
   .shell { display: block; }
+  .toc-inline { display: block; }
+  /* Headings reached from a # link land below the sticky top bar. */
+  .prose :is(h2, h3, h4) { scroll-margin-top: 4.5rem; }
   /* Last in the file so it wins over the base rules above. The sidebar becomes a sticky top bar: brand, theme, search, menu. */
   .sidebar { position: sticky; top: 0; z-index: 10; height: auto; overflow: visible; flex-flow: row wrap; align-items: center; gap: .5rem; padding: .5rem 1rem; border-bottom: 1px solid var(--sidebar-active); }
   .sidebar-head { flex: 1; min-width: 0; margin: 0; }

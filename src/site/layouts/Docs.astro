@@ -13,6 +13,7 @@ import { themeScript } from '../lib/theme-script.js';
 import { rewriteLinks } from '../../cli/links.js';
 import { wrapCodeBlocks } from '../lib/code-blocks.js';
 import { anchorHeadings } from '../lib/anchors.js';
+import { inlineToc, afterTitle } from '../lib/toc-inline.js';
 import { siblings, trail, withBase } from '../lib/nav.js';
 import { t } from '../lib/strings.js';
 import { mdPath } from '../../cli/content.js';
@@ -32,7 +33,10 @@ const heading = page.title;
 const description = page.description ?? config.title;
 const canonical = `${config.site}${href}`;
 const title = heading === config.title ? heading : `${heading} · ${config.title}`;
-const body = anchorHeadings(wrapCodeBlocks(rewriteLinks(await Astro.slots.render('default'), page.file, pages, { base: import.meta.env.BASE_URL, assets: new Set(assets), contentDir }), s), s.anchor);
+const toc = inlineToc(headings, s.toc);
+const rendered = anchorHeadings(wrapCodeBlocks(rewriteLinks(await Astro.slots.render('default'), page.file, pages, { base: import.meta.env.BASE_URL, assets: new Set(assets), contentDir }), s), s.anchor);
+// When the content brings its own title, the small-screen TOC goes right after it.
+const body = showTitle ? rendered : afterTitle(rendered, toc);
 ---
 <!doctype html>
 <html lang={locale} style={accent}>
@@ -81,6 +85,7 @@ const body = anchorHeadings(wrapCodeBlocks(rewriteLinks(await Astro.slots.render
           {!notFound && <button type="button" class="copy-page" data-md={withBase(`/${mdPath(page.slug)}`)} data-copy={s.copyPage} data-copied={s.copied} data-failed={s.copyFailed} aria-live="polite" data-pagefind-ignore>{s.copyPage}</button>}
         </div>
         {showTitle && <h1>{heading}</h1>}
+        {showTitle && <Fragment set:html={toc} />}
         <article class="prose" set:html={body} />
         {config.editUrl && page.file && <p class="edit" data-pagefind-ignore><a href={editHref(config.editUrl, contentDir, page.file)}>{s.editPage}</a></p>}
         {(prev || next) && (
