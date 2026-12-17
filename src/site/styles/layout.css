@@ -116,8 +116,9 @@ html.sidebar-hidden .sidebar-toggle { left: .75rem; transform: scaleX(-1); }
   .theme-toggle { width: 2.75rem; height: 2.75rem; }
   .search-open { width: auto; min-height: 2.75rem; margin: 0; }
   .search-open kbd { display: none; }
-  /* Without JS the navigation stays a plain block under the bar. */
+  /* Without JS the navigation stays a plain block under the bar, and the bar scrolls away with it. */
   .sidebar-nav { display: block; flex-basis: 100%; }
+  html:not(.js) .sidebar { position: static; }
   html.js .menu-toggle { display: block; }
   html.js .sidebar-nav { position: fixed; inset: 0 auto 0 0; z-index: 2; display: flex; flex-direction: column; width: min(20rem, 85vw); overflow-y: auto; padding: .75rem 1rem 0; border-right: 1px solid var(--sidebar-active); background: var(--sidebar); }
   html.js:not(.nav-open) .sidebar-nav { visibility: hidden; transform: translateX(-100%); }
