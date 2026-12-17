@@ -127,6 +127,12 @@ await click('.menu-close');
 check('the close button closes the drawer', await waitFor(drawerHidden));
 await click('.menu-toggle');
 await waitFor(`!(${drawerHidden})`);
+await send('Page.navigate', { url: `${origin}/wide/` });
+await waitFor(`document.readyState === 'complete'`);
+check('long URLs, code, tables and tab lists never widen a phone page', await ev(`document.documentElement.scrollWidth <= innerWidth`), await ev(`String(document.documentElement.scrollWidth)`));
+check('headings reached from a # link clear the sticky top bar', await ev(`parseFloat(getComputedStyle(document.querySelector('.prose h2')).scrollMarginTop) >= document.querySelector('.sidebar').offsetHeight`));
+await click('.menu-toggle');
+await waitFor(`!(${drawerHidden})`);
 // Headless Chrome only fires media query `change` events in the front tab.
 await send('Page.bringToFront');
 await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
