@@ -39,6 +39,14 @@ test('loadPagefind imports once from the base path and sets the base url', async
   assert.deepEqual(options, [{ baseUrl: '/docs/' }]);
 });
 
+test('loadPagefind adds the slash a base path lacks', async () => {
+  const imported = [];
+  const importer = async (url) => { imported.push(url); return { options: async () => {}, search: async () => ({ results: [] }) }; };
+  await loadPagefind('/guides', importer);
+  await loadPagefind('/', importer);
+  assert.deepEqual(imported, ['/guides/pagefind/pagefind.js', '/pagefind/pagefind.js']);
+});
+
 test('a failed load is not cached: the next call retries', async () => {
   let calls = 0;
   const importer = async () => {

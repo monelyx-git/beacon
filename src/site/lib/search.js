@@ -16,7 +16,9 @@ const loading = new Map();
  */
 export function loadPagefind(base, importer = (url) => import(/* @vite-ignore */ url)) {
   if (!loading.has(base)) {
-    const pending = importer(`${base}pagefind/pagefind.js`).then(async (pf) => {
+    // Astro's BASE_URL has no trailing slash when the site lives under a path (`/docs`).
+    const root = base.endsWith('/') ? base : `${base}/`;
+    const pending = importer(`${root}pagefind/pagefind.js`).then(async (pf) => {
       await pf.options({ baseUrl: base });
       return pf;
     });
