@@ -47,7 +47,8 @@ Requires Node 22.2 or newer. Tested on macOS and Linux; Windows is untested. Ins
 - **Copy page**: every page has a "Copy page" button that copies its Markdown. The same Markdown is published at `/<slug>.md` (`/index.md` for the home page): the source without frontmatter, with the title added as `# heading` when the body has none. `.mdx` is exported as written, components included.
 - **`llms.txt`**: the build writes `/llms.txt`, a list of every page's Markdown URL with its description, grouped by language when there are several.
 - **Sidebar sections**: a top-level folder is a section, an always-open title with its pages below. With `collapsibleSidebar`, folders nested inside a section collapse behind a chevron.
-- **Hide the sidebar**: a button, or `[`, hides and shows it; the choice is remembered. Below 1024px the sidebar is already a plain block, so this does nothing there.
+- **Hide the sidebar**: a button, or `[`, hides and shows it; the choice is remembered. Below 1024px this does nothing: the sidebar is a compact top bar instead.
+- **Phones and tablets**: below 1024px the top bar holds the brand, theme toggle, search and a menu button that opens the navigation in a drawer (Escape, the close button or a tap outside closes it). Without JavaScript the navigation is shown under the top bar.
 - **Previous / next** links, `#` links on headings, and subtle motion that is switched off by the OS "reduce motion" setting.
 
 ## Languages

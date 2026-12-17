@@ -33,13 +33,9 @@ html.sidebar-hidden .shell { grid-template-columns: 0 minmax(0, 1fr) 14rem; }
 html.sidebar-hidden .sidebar { visibility: hidden; overflow: hidden; }
 .sidebar-toggle { position: fixed; top: .75rem; left: 17.5rem; z-index: 1; width: 1.75rem; height: 1.75rem; border: 1px solid var(--border); border-radius: .375rem; background: var(--background); color: var(--muted-foreground); cursor: pointer; }
 html.sidebar-hidden .sidebar-toggle { left: .75rem; transform: scaleX(-1); }
-@media (max-width: 1024px) {
-  .shell { display: block; }
-  .sidebar { position: static; height: auto; }
-  .toc { display: none; }
-  .sidebar-toggle { display: none; }
-  html.sidebar-hidden .sidebar { visibility: visible; }
-}
+/* The drawer wrapper only exists for small screens; on desktop its children lay out as before. */
+.sidebar-nav { display: contents; }
+.menu-toggle, .menu-close { display: none; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid var(--sidebar-active); border-radius: .375rem; background: transparent; color: var(--sidebar-foreground); font-size: 1.125rem; cursor: pointer; }
 .toc a[aria-current] { color: var(--bx-accent); font-weight: 600; }
 .callout { margin: 1.25rem 0; padding: .75rem 1rem; border-left: 4px solid var(--info); border-radius: .375rem; background: var(--info-soft); color: var(--info-soft-foreground); }
 .callout-tip { border-color: var(--success); background: var(--success-soft); color: var(--success-soft-foreground); }
@@ -54,7 +50,7 @@ html.sidebar-hidden .sidebar-toggle { left: .75rem; transform: scaleX(-1); }
   width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--bx-accent); color: var(--primary-foreground); font-size: .875rem; font-weight: 700;
 }
 .sidebar { position: sticky; }
-.sidebar > nav { flex: 1; }
+.sidebar-nav > nav { flex: 1; }
 .lang-switch { position: sticky; bottom: 0; margin-top: 1rem; padding: .75rem 0 1.25rem; background: var(--sidebar); }
 .lang-switch summary { padding: .4rem .6rem; border: 1px solid var(--sidebar-active); border-radius: .375rem; color: var(--sidebar-foreground); font-size: .875rem; text-transform: capitalize; cursor: pointer; }
 .lang-switch ul { position: absolute; bottom: 100%; left: 0; right: 0; margin: 0; padding: .25rem; border: 1px solid var(--sidebar-active); border-radius: .375rem; background: var(--sidebar); }
@@ -98,3 +94,26 @@ html.sidebar-hidden .sidebar-toggle { left: .75rem; transform: scaleX(-1); }
 .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 1.75rem; }
 .copy-page { margin-left: auto; padding: .15rem .6rem; border: 1px solid var(--border); border-radius: .375rem; background: transparent; color: var(--muted-foreground); font: inherit; font-size: .8125rem; cursor: pointer; }
 .copy-page:hover { color: var(--foreground); }
+@media (max-width: 1024px) {
+  .shell { display: block; }
+  /* Last in the file so it wins over the base rules above. The sidebar becomes a sticky top bar: brand, theme, search, menu. */
+  .sidebar { position: sticky; top: 0; z-index: 10; height: auto; overflow: visible; flex-flow: row wrap; align-items: center; gap: .5rem; padding: .5rem 1rem; border-bottom: 1px solid var(--sidebar-active); }
+  .sidebar-head { flex: 1; min-width: 0; margin: 0; }
+  .theme-toggle { width: 2.75rem; height: 2.75rem; }
+  .search-open { width: auto; min-height: 2.75rem; margin: 0; }
+  .search-open kbd { display: none; }
+  /* Without JS the navigation stays a plain block under the bar. */
+  .sidebar-nav { display: block; flex-basis: 100%; }
+  html.js .menu-toggle { display: block; }
+  html.js .sidebar-nav { position: fixed; inset: 0 auto 0 0; z-index: 2; display: flex; flex-direction: column; width: min(20rem, 85vw); overflow-y: auto; padding: .75rem 1rem 0; border-right: 1px solid var(--sidebar-active); background: var(--sidebar); }
+  html.js:not(.nav-open) .sidebar-nav { visibility: hidden; transform: translateX(-100%); }
+  html.js .menu-close { display: block; align-self: flex-end; margin-bottom: .5rem; }
+  html.nav-open { overflow: hidden; }
+  /* A sticky bar always forms a stacking context, so the backdrop lives inside it, under the drawer and over the bar. */
+  html.nav-open .sidebar { z-index: 30; }
+  html.nav-open .sidebar::after { content: ''; position: fixed; inset: 0; z-index: 1; background: rgb(0 0 0 / .5); }
+  .sidebar nav a, .sidebar nav .group { padding-block: .6rem; }
+  .toc { display: none; }
+  .sidebar-toggle { display: none; }
+  html.sidebar-hidden .sidebar { visibility: visible; }
+}

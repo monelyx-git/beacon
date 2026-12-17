@@ -68,8 +68,12 @@ const body = anchorHeadings(wrapCodeBlocks(rewriteLinks(await Astro.slots.render
           <button type="button" class="theme-toggle" aria-label={s.toggleTheme}>◐</button>
         </div>
         <button type="button" class="search-open" aria-label={s.search} aria-keyshortcuts="Control+K Meta+K">{s.search} <kbd>⌘K</kbd></button>
-        <nav aria-label={s.navLabel}><Sidebar nodes={nav} current={href} collapsible={config.collapsibleSidebar} /></nav>
-        {locales.length > 1 && <LangSwitch links={switcherLinks(pages, page, locales)} />}
+        <button type="button" class="menu-toggle" aria-controls="sidebar-nav" aria-expanded="false" aria-label={s.menu}>☰</button>
+        <div class="sidebar-nav" id="sidebar-nav">
+          <button type="button" class="menu-close" aria-label={s.closeMenu}>✕</button>
+          <nav aria-label={s.navLabel}><Sidebar nodes={nav} current={href} collapsible={config.collapsibleSidebar} /></nav>
+          {locales.length > 1 && <LangSwitch links={switcherLinks(pages, page, locales)} />}
+        </div>
       </aside>
       <main class="content" data-pagefind-body={notFound ? undefined : ''}>
         <div class="meta-row">
@@ -92,6 +96,7 @@ const body = anchorHeadings(wrapCodeBlocks(rewriteLinks(await Astro.slots.render
       import { handleCopyClick, handlePageCopyClick } from '../lib/copy.js';
       import { toggleTheme } from '../lib/theme-toggle.js';
       import { toggleSidebar, isSidebarShortcut } from '../lib/sidebar-toggle.js';
+      import { setDrawer, handleDrawerClick } from '../lib/nav-drawer.js';
       // Wrapper so a blocked localStorage throws inside toggleTheme's try, not at property access.
       const storage = { setItem: (k, v) => localStorage.setItem(k, v) };
       // Search code (Preact, dialog, Pagefind) is fetched only when search is first opened.
@@ -100,14 +105,18 @@ const body = anchorHeadings(wrapCodeBlocks(rewriteLinks(await Astro.slots.render
       document.querySelector('.sidebar-toggle')?.setAttribute('aria-expanded', String(!document.documentElement.classList.contains('sidebar-hidden')));
       document.addEventListener('keydown', (e) => {
         if (isSidebarShortcut(e)) toggleSidebar(document, storage);
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+        if (e.key === 'Escape') setDrawer(document, false);
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setDrawer(document, false); openSearch(); }
       });
+      // The drawer only exists on small screens: close it when the window grows past the breakpoint.
+      matchMedia('(max-width: 1024px)').addEventListener('change', (m) => { if (!m.matches) setDrawer(document, false); });
       document.addEventListener('click', (e) => {
         if (e.target.closest?.('.search-open')) openSearch();
         handleCopyClick(e, navigator.clipboard, setTimeout);
         handlePageCopyClick(e, { fetch, clipboard: navigator.clipboard, ClipboardItem: globalThis.ClipboardItem }, setTimeout);
         if (e.target.closest?.('.theme-toggle')) toggleTheme(document, storage);
         if (e.target.closest?.('.sidebar-toggle')) toggleSidebar(document, storage);
+        handleDrawerClick(e, document);
       });
     </script>
   </body>

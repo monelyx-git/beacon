@@ -106,6 +106,32 @@ await send('Input.insertText', { text: 'zebraword' });
 check('page text that looks like markup finds the page', await waitFor(`[...document.querySelectorAll('.search li a')].some((a) => a.getAttribute('href').includes('/hostile/'))`));
 check('result excerpts never contain live elements other than <mark>', await ev(`[...document.querySelectorAll('.search li span *')].every((e) => e.tagName === 'MARK') && window.__xss === undefined`));
 
+// Small screens: the sidebar is a top bar and the navigation opens in a drawer.
+await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
+await send('Page.navigate', { url: `${origin}/static/` });
+await waitFor(`document.readyState === 'complete'`);
+const drawerHidden = `getComputedStyle(document.querySelector('#sidebar-nav')).visibility === 'hidden'`;
+check('on a phone the navigation starts closed and the page does not scroll sideways', (await waitFor(drawerHidden)) && (await ev(`document.documentElement.scrollWidth <= innerWidth`)));
+await click('.menu-toggle');
+check('the menu button opens the drawer on the current page link', (await waitFor(`!(${drawerHidden})`)) && (await ev(`document.activeElement?.getAttribute('aria-current') === 'page' && document.querySelector('.menu-toggle').getAttribute('aria-expanded') === 'true'`)));
+check('the page behind the open drawer is inert', await ev(`document.querySelector('.content').inert && document.querySelector('.search-open').inert`));
+await key('Escape', { code: 'Escape', windowsVirtualKeyCode: 27 });
+check('Escape closes the drawer and focus returns to the menu button', (await waitFor(drawerHidden)) && (await ev(`document.activeElement?.classList.contains('menu-toggle') && !document.querySelector('.content').inert`)));
+await click('.menu-toggle');
+await waitFor(`!(${drawerHidden})`);
+for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: 365, y: 600, button: 'left', clickCount: 1 });
+check('a tap outside the drawer closes it', await waitFor(drawerHidden));
+await click('.menu-toggle');
+await waitFor(`!(${drawerHidden})`);
+await click('.menu-close');
+check('the close button closes the drawer', await waitFor(drawerHidden));
+await click('.menu-toggle');
+await waitFor(`!(${drawerHidden})`);
+// Headless Chrome only fires media query `change` events in the front tab.
+await send('Page.bringToFront');
+await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+check('growing past the breakpoint closes the drawer', await waitFor(`!document.documentElement.classList.contains('nav-open') && !document.querySelector('.content').inert`), await ev(`JSON.stringify([innerWidth, matchMedia('(max-width: 1024px)').matches, document.documentElement.className, document.querySelector('.content').inert])`));
+
 check('no uncaught JS exceptions', exceptions.length === 0, exceptions.join(' | '));
 ws.close(); chrome.kill(); server.close();
 console.log(failures.length ? `\ne2e: ${failures.length} check(s) failed` : '\ne2e: all checks passed');

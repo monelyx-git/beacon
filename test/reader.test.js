@@ -16,6 +16,12 @@ test('pages ship a sidebar toggle wired to the sidebar', async () => {
   assert.match(html, /<aside[^>]*id="sidebar"/);
 });
 
+test('pages ship a menu button wired to the navigation drawer', async () => {
+  const html = await read('guide/intro/index.html');
+  assert.match(html, /<button[^>]*class="menu-toggle"[^>]*aria-controls="sidebar-nav"[^>]*aria-expanded="false"[^>]*aria-label="Menu"/);
+  assert.match(html, /<div class="sidebar-nav" id="sidebar-nav">\s*<button[^>]*class="menu-close"[^>]*aria-label="Close menu"[\s\S]*<nav[^>]*aria-label="Documentation"/);
+});
+
 const sidebar = (html) => html.match(/<nav[^>]*aria-label="Documentation"[\s\S]*?<\/nav>/)[0];
 
 test('collapsible groups open on the branch holding the current page', async () => {

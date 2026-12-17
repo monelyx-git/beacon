@@ -43,3 +43,14 @@ test('inline script restores a hidden sidebar before paint', () => {
   runInNewContext(themeScript, env);
   assert.equal(classes.has('sidebar-hidden'), true);
 });
+
+test('inline script marks the page as scripted', () => {
+  const classes = new Set();
+  const env = {
+    document: { documentElement: { classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } } },
+    localStorage: { getItem: () => null },
+    matchMedia: () => ({ matches: false }),
+  };
+  runInNewContext(themeScript, env);
+  assert.equal(classes.has('js'), true);
+});

@@ -3,6 +3,8 @@ export const STRINGS = {
   en: {
     toggleTheme: 'Toggle theme',
     toggleSidebar: 'Toggle sidebar',
+    menu: 'Menu',
+    closeMenu: 'Close menu',
     search: 'Search',
     navLabel: 'Documentation',
     toc: 'On this page',
@@ -38,6 +40,8 @@ export const STRINGS = {
   es: {
     toggleTheme: 'Cambiar tema',
     toggleSidebar: 'Mostrar u ocultar la barra lateral',
+    menu: 'Menú',
+    closeMenu: 'Cerrar menú',
     search: 'Buscar',
     navLabel: 'Documentación',
     toc: 'En esta página',
