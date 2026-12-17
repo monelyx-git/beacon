@@ -1,6 +1,6 @@
 {
   "name": "@monelyx/beacon",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Minimal static documentation generator for the Monelyx ecosystem.",
   "type": "module",
   "license": "MIT",
