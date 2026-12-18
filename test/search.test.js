@@ -73,8 +73,9 @@ test('a failed load is not cached: the next call retries', async () => {
 
 test('statusText: empty before a query, then a count, no results, or unavailable', async () => {
   const { statusText } = await import('../src/site/lib/search-dialog.js');
-  const s = { results: 'results', noResults: 'No results', searchUnavailable: 'Search is unavailable.' };
+  const s = { result: 'result', results: 'results', noResults: 'No results', searchUnavailable: 'Search is unavailable.' };
   assert.equal(statusText(s, null, false), '');
+  assert.equal(statusText(s, [{}], false), '1 result');
   assert.equal(statusText(s, [{}, {}], false), '2 results');
   assert.equal(statusText(s, [], false), 'No results');
   assert.equal(statusText(s, null, true), 'Search is unavailable.');

@@ -14,7 +14,7 @@ npx beacon build      # writes dist/
 npx beacon dev        # live reload at http://127.0.0.1:4321
 ```
 
-Requires Node 22.2 or newer. Tested on macOS and Linux; Windows is untested. Install it where your user can write (a project devDependency is fine): Astro writes generated files next to the bundled site, so a read-only install fails with a clear message. Search is built by `beacon build`; the dev server has no search.
+Requires Node 22.2 or newer. Tested on macOS and Linux; Windows is untested. Install it where your user can write (a project devDependency is fine): Astro writes generated files next to the bundled site, so a read-only install fails with a clear message. Search is built by `beacon build`; the dev server has no search, and its search dialog says so.
 
 ## Config
 

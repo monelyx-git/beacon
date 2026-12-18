@@ -3,7 +3,13 @@ import { t } from './strings.js';
 
 /** Text for the live status line: empty before typing, then a count, "No results", or unavailable. */
 export const statusText = (s, results, failed) =>
-  failed ? s.searchUnavailable : results === null ? '' : results.length ? `${results.length} ${s.results}` : s.noResults;
+  failed ? s.searchUnavailable
+    : results === null ? ''
+    : results.length ? `${results.length} ${results.length === 1 ? s.result : s.results}`
+    : s.noResults;
+
+// `beacon dev` serves pages straight from the source; only `beacon build` writes the Pagefind index.
+const DEV = import.meta.env?.DEV;
 
 /** Where an arrow key moves focus: -1 is the input, 0..count-1 the results. Up from the first result returns to the input. */
 export const nextIndex = (current, key, count) =>
@@ -42,7 +48,9 @@ function create(doc, base) {
     list.hidden = !found?.length;
   };
 
+  if (DEV) status.textContent = s.searchDev;
   input.addEventListener('input', () => {
+    if (DEV) return;
     clearTimeout(timer);
     const query = input.value;
     // Every keystroke starts a new search; answers to older ones are dropped.
