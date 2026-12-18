@@ -108,8 +108,8 @@ const body = showTitle ? rendered : afterTitle(rendered, toc);
       import { setDrawer, handleDrawerClick } from '../lib/nav-drawer.js';
       // Wrapper so a blocked localStorage throws inside toggleTheme's try, not at property access.
       const storage = { setItem: (k, v) => localStorage.setItem(k, v) };
-      // Search code (Preact, dialog, Pagefind) is fetched only when search is first opened.
-      const openSearch = async () => (await import('../lib/search-mount.jsx')).openSearch(import.meta.env.BASE_URL);
+      // The search dialog is fetched when search is first opened, and Pagefind on the first query.
+      const openSearch = async () => (await import('../lib/search-dialog.js')).openSearch(import.meta.env.BASE_URL);
       // The inline head script already applied the saved state; sync the button to it.
       document.querySelector('.sidebar-toggle')?.setAttribute('aria-expanded', String(!document.documentElement.classList.contains('sidebar-hidden')));
       document.addEventListener('keydown', (e) => {

@@ -90,7 +90,7 @@ check('sidebar toggle hides the sidebar and stores it', (await waitFor(`getCompu
 await send('Page.navigate', { url: `${origin}/tabs/` });
 check('a hidden sidebar stays hidden after a reload', await waitFor(`document.documentElement.classList.contains('sidebar-hidden') && document.querySelector('.sidebar-toggle')?.getAttribute('aria-expanded') === 'false'`));
 
-check('search code is not loaded before it is opened', !(await ev(`performance.getEntriesByType('resource').some((r) => r.name.includes('pagefind') || r.name.includes('search-mount'))`)));
+check('search code is not loaded before it is opened', !(await ev(`performance.getEntriesByType('resource').some((r) => r.name.includes('pagefind') || r.name.includes('search-dialog'))`)));
 const mod = process.platform === 'darwin' ? 4 : 2;
 await key('k', { modifiers: mod, code: 'KeyK', windowsVirtualKeyCode: 75 });
 check('Cmd/Ctrl+K opens search with the input focused', (await waitFor(`!!document.querySelector('dialog.search[open]')`)) && (await ev(`document.activeElement?.type === 'search'`)));
