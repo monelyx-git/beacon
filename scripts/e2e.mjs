@@ -115,6 +115,12 @@ await send('Input.insertText', { text: 'zebraword' });
 check('page text that looks like markup finds the page', await waitFor(`[...document.querySelectorAll('.search li a')].some((a) => a.getAttribute('href').includes('/hostile/'))`));
 check('result excerpts never contain live elements other than <mark>', await ev(`[...document.querySelectorAll('.search li span *')].every((e) => e.tagName === 'MARK') && window.__xss === undefined`));
 
+// A sidebar taller than the window starts scrolled to the current page, without scrolling the page.
+await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 320, deviceScaleFactor: 1, mobile: false });
+await send('Page.navigate', { url: `${origin}/wide/` });
+await waitFor(`document.readyState === 'complete'`);
+check('a long sidebar shows the current page on load', await waitFor(`(() => { const b = document.querySelector('.sidebar').getBoundingClientRect(); const r = document.querySelector('#sidebar-nav [aria-current="page"]').getBoundingClientRect(); return document.querySelector('.sidebar').scrollTop > 0 && r.top >= b.top && r.bottom <= b.bottom && scrollY === 0; })()`));
+
 // Small screens: the sidebar is a top bar and the navigation opens in a drawer.
 await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 800, deviceScaleFactor: 1, mobile: true });
 await send('Page.navigate', { url: `${origin}/static/` });

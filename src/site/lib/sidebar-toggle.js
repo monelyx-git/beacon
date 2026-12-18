@@ -12,3 +12,16 @@ export function toggleSidebar(doc, storage) {
 /** True for a plain `[` pressed outside text fields. */
 export const isSidebarShortcut = (e) =>
   e.key === '[' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target?.closest?.('input, textarea, select, [contenteditable]');
+
+/**
+ * Scrolls a long sidebar so the current page's link is centered, when it would start out of view.
+ * Only the sidebar's own scroll moves, never the page. Returns true when it scrolled.
+ */
+export function revealCurrent(sidebar, link) {
+  if (!sidebar || !link) return false;
+  const box = sidebar.getBoundingClientRect();
+  const r = link.getBoundingClientRect();
+  if (r.top >= box.top && r.bottom <= box.bottom) return false;
+  sidebar.scrollTop += r.top - box.top - (box.height - r.height) / 2;
+  return true;
+}

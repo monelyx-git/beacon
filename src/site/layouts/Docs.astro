@@ -104,7 +104,7 @@ const body = showTitle ? rendered : afterTitle(rendered, toc);
     <script>
       import { handleCopyClick, handlePageCopyClick } from '../lib/copy.js';
       import { toggleTheme } from '../lib/theme-toggle.js';
-      import { toggleSidebar, isSidebarShortcut } from '../lib/sidebar-toggle.js';
+      import { toggleSidebar, isSidebarShortcut, revealCurrent } from '../lib/sidebar-toggle.js';
       import { setDrawer, handleDrawerClick } from '../lib/nav-drawer.js';
       // Wrapper so a blocked localStorage throws inside toggleTheme's try, not at property access.
       const storage = { setItem: (k, v) => localStorage.setItem(k, v) };
@@ -117,6 +117,8 @@ const body = showTitle ? rendered : afterTitle(rendered, toc);
         if (e.key === 'Escape') setDrawer(document, false);
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setDrawer(document, false); openSearch(); }
       });
+      // On desktop a long sidebar starts scrolled to the current page; on small screens the drawer does this when it opens.
+      if (!matchMedia('(max-width: 1024px)').matches) revealCurrent(document.querySelector('.sidebar'), document.querySelector('#sidebar-nav [aria-current="page"]'));
       // The drawer only exists on small screens: close it when the window grows past the breakpoint.
       matchMedia('(max-width: 1024px)').addEventListener('change', (m) => { if (!m.matches) setDrawer(document, false); });
       document.addEventListener('click', (e) => {
