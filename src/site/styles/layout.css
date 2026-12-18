@@ -16,7 +16,11 @@
 .sidebar a[aria-current='page'] { background: var(--sidebar-active); color: var(--sidebar-foreground); box-shadow: inset 2px 0 var(--bx-accent); }
 .content { width: 100%; max-width: 48rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; overflow-wrap: break-word; }
 .prose img { max-width: 100%; height: auto; }
-.crumbs { margin: 0; color: var(--muted-foreground); font-size: .875rem; }
+.crumbs { color: var(--muted-foreground); font-size: .875rem; }
+.crumbs ol { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+.crumbs li + li::before { content: '/'; margin: 0 .4rem; }
+.crumbs a { color: inherit; text-decoration: none; }
+.crumbs a:hover { color: var(--bx-accent); text-decoration: underline; }
 .content h1 { font-size: 2.25rem; margin: .25rem 0 1.5rem; }
 .prose h2 { margin-top: 2.5rem; font-size: 1.5rem; }
 .prose h3 { margin-top: 2rem; font-size: 1.2rem; }

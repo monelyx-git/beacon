@@ -81,7 +81,11 @@ const body = showTitle ? rendered : afterTitle(rendered, toc);
       </aside>
       <main class="content" data-pagefind-body={notFound ? undefined : ''}>
         <div class="meta-row">
-          {crumbs.length > 0 && <p class="crumbs">{crumbs.map((c) => c.label).join(' / ')}</p>}
+          {crumbs.length > 0 && (
+            <nav class="crumbs" aria-label={s.breadcrumb} data-pagefind-ignore>
+              <ol>{crumbs.map((c) => <li>{c.href ? <a href={withBase(c.href)}>{c.label}</a> : c.label}</li>)}</ol>
+            </nav>
+          )}
           {!notFound && <button type="button" class="copy-page" data-md={withBase(`/${mdPath(page.slug)}`)} data-copy={s.copyPage} data-copied={s.copied} data-failed={s.copyFailed} aria-live="polite" data-pagefind-ignore>{s.copyPage}</button>}
         </div>
         {showTitle && <h1>{heading}</h1>}

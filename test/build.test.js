@@ -186,6 +186,13 @@ test('the root redirect respects the base path and descends into nested groups',
   assert.match(html, /<a href="\/docs\/guide\/deep\/x\/">/);
 });
 
+test('breadcrumbs link the folders that have their own page, under the base path', async () => {
+  const dir = await site({ 'guide/index.md': '# Guide\n\nAll guides.\n', 'guide/deep/x.md': '# X\n\nNested.\n' }, 'https://x.dev/docs');
+  await build(dir);
+  const html = await readFile(join(dir, 'dist/guide/deep/x/index.html'), 'utf8');
+  assert.match(html, /<nav class="crumbs" aria-label="Breadcrumb" data-pagefind-ignore>\s*<ol><li><a href="\/docs\/guide\/">Guide<\/a><\/li><li>Deep<\/li><\/ol>/);
+});
+
 test('a site whose only page is the root index gets no redirect page', async () => {
   const dir = await site({ 'index.md': '# Home\n\nWelcome.\n' });
   const { redirect } = await build(dir);
