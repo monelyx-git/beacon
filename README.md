@@ -70,10 +70,10 @@ content/es/install.md    ->  /es/install/
 
 | State | JS | CSS |
 |---|---|---|
-| Reading page | under 30 KB (about 2.4 KB) | under 20 KB (about 3.3 KB) |
-| Page with tabs | under 30 KB (about 11 KB) | |
-| Search open (page without tabs) | under 36 KB (about 35.4 KB; Pagefind's runtime is most of it) | |
-| Search open on a page with tabs | about 41 KB (not budgeted: the tabs runtime loads too) | |
+| Reading page | under 30 KB (about 2.7 KB) | under 20 KB (about 3.8 KB) |
+| Page with tabs | under 30 KB (about 12 KB) | |
+| Search open (page without tabs) | under 36 KB (about 30 KB; Pagefind's runtime is most of it) | |
+| Search open on a page with tabs | about 42 KB (not budgeted: the tabs runtime loads too) | |
 
 Lighthouse is 100 for performance, accessibility and SEO. `node scripts/measure-budget.mjs <dist> <page> [--search-open]` and `node scripts/lighthouse.mjs <dist> <paths...>` check this; `node scripts/e2e.mjs` runs the browser checks (needs Chrome).
 
