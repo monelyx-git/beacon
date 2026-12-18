@@ -23,6 +23,17 @@ test('results are mapped to url, title and excerpt and capped by the limit', asy
   assert.deepEqual(out[0], { url: '/p0/', title: 'P0', excerpt: 'e<mark>0</mark>' });
 });
 
+test('a result whose matches sit under a heading links to that section', async () => {
+  const sub = (title, url, n) => ({ title, url, excerpt: `${title} <mark>x</mark>`, locations: Array(n).fill(0) });
+  const docs = [
+    { url: '/a/', meta: { title: 'A' }, excerpt: 'page', sub_results: [sub('A', '/a/#a', 1), sub('Install', '/a/#install', 3), sub('Usage', '/a/#usage', 2)] },
+    { url: '/b/', meta: { title: 'B' }, excerpt: 'page', sub_results: [sub('B', '/b/#b', 2), sub('Notes', '/b/#notes', 1)] },
+  ];
+  const [a, b] = await runSearch(fakePagefind(docs), 'x');
+  assert.deepEqual(a, { url: '/a/#install', title: 'A', section: 'Install', excerpt: 'Install <mark>x</mark>' });
+  assert.deepEqual(b, { url: '/b/', title: 'B', excerpt: 'page' });
+});
+
 test('a result without a title falls back to its url', async () => {
   const out = await runSearch(fakePagefind([{ url: '/x/', excerpt: '' }]), 'x');
   assert.equal(out[0].title, '/x/');
@@ -67,4 +78,12 @@ test('statusText: empty before a query, then a count, no results, or unavailable
   assert.equal(statusText(s, [{}, {}], false), '2 results');
   assert.equal(statusText(s, [], false), 'No results');
   assert.equal(statusText(s, null, true), 'Search is unavailable.');
+});
+
+test('nextIndex moves down through results, stops at the last, and goes back up to the input', async () => {
+  const { nextIndex } = await import('../src/site/lib/search-dialog.js');
+  assert.equal(nextIndex(-1, 'ArrowDown', 3), 0);
+  assert.equal(nextIndex(2, 'ArrowDown', 3), 2);
+  assert.equal(nextIndex(0, 'ArrowUp', 3), -1);
+  assert.equal(nextIndex(-1, 'ArrowUp', 3), -1);
 });

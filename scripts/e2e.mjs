@@ -97,6 +97,15 @@ check('Cmd/Ctrl+K opens search with the input focused', (await waitFor(`!!docume
 await send('Input.insertText', { text: 'install' });
 check('searching returns results', await waitFor(`document.querySelectorAll('.search li a').length > 0`), `${await ev(`document.querySelector('.search-status')?.textContent`)} ${consoleErrors.join(' | ')}`);
 check('results link into the site', await ev(`[...document.querySelectorAll('.search li a')].every((a) => a.getAttribute('href').startsWith('/'))`));
+const down = () => key('ArrowDown', { code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+const up = () => key('ArrowUp', { code: 'ArrowUp', windowsVirtualKeyCode: 38 });
+await down();
+check('ArrowDown moves focus to the first result', await waitFor(`document.activeElement === document.querySelector('.search li a')`));
+await up();
+check('ArrowUp from the first result returns to the input', await waitFor(`document.activeElement?.type === 'search'`));
+await ev(`(() => { const i = document.querySelector('.search input'); i.value = ''; })()`);
+await send('Input.insertText', { text: 'npx' });
+check('a match under a heading links to that section and names it', await waitFor(`[...document.querySelectorAll('.search li a')].some((a) => a.getAttribute('href') === '/wide/#section' && a.querySelector('small')?.textContent === 'Section')`));
 await key('Escape', { code: 'Escape', windowsVirtualKeyCode: 27 });
 check('Escape closes search', await waitFor(`!document.querySelector('dialog.search[open]')`));
 await key('k', { modifiers: mod, code: 'KeyK', windowsVirtualKeyCode: 75 });

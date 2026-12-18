@@ -5,6 +5,10 @@ import { t } from './strings.js';
 export const statusText = (s, results, failed) =>
   failed ? s.searchUnavailable : results === null ? '' : results.length ? `${results.length} ${s.results}` : s.noResults;
 
+/** Where an arrow key moves focus: -1 is the input, 0..count-1 the results. Up from the first result returns to the input. */
+export const nextIndex = (current, key, count) =>
+  key === 'ArrowDown' ? Math.min(current + 1, count - 1) : Math.max(current - 1, -1);
+
 /** One result row. The excerpt is Pagefind's HTML: page text it escaped, plus <mark> around matches. */
 function item(doc, r) {
   const li = doc.createElement('li');
@@ -12,6 +16,7 @@ function item(doc, r) {
   const a = li.firstChild;
   a.setAttribute('href', r.url);
   a.firstChild.textContent = r.title;
+  if (r.section) a.firstChild.after(Object.assign(doc.createElement('small'), { textContent: r.section }));
   a.lastChild.innerHTML = r.excerpt;
   return li;
 }
@@ -57,6 +62,15 @@ function create(doc, base) {
     if (e.key === 'Enter' && results?.[0]) location.href = results[0].url;
     // type=search clears its text on the first Escape; one press should close the dialog.
     if (e.key === 'Escape') { e.preventDefault(); dialog.close(); }
+  });
+  // Arrow keys move real focus between the input and the result links, so Enter and screen readers just work.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const links = [...list.querySelectorAll('a')];
+    if (!links.length) return;
+    e.preventDefault();
+    const i = nextIndex(links.indexOf(doc.activeElement), e.key, links.length);
+    (i < 0 ? input : links[i]).focus();
   });
   // A click on the backdrop lands on the dialog element itself.
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
